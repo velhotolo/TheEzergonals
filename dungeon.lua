@@ -28,6 +28,20 @@ local function buildHouse(bx, by, bw, bh, doorX, doorY, shopTile)
     grid[doorY][doorX] = shopTile
 end
 
+-- North row of shops
+buildHouse(4,  5,  7, 6,  7, 10, Data.TILE.SHOP_WEAPON)
+buildHouse(22, 5,  7, 6, 25, 10, Data.TILE.SHOP_ARMOR)
+
+-- South row of shops
+buildHouse(4,  16, 7, 6,  7, 16, Data.TILE.SHOP_GENERAL)
+buildHouse(13, 16, 4, 5, 15, 16, Data.TILE.SHOP_TEMPLE)
+buildHouse(22, 16, 7, 6, 25, 16, Data.TILE.SHOP_SAGE)
+buildHouse(30, 16, 5, 5, 32, 16, Data.TILE.SHOP_BANK)
+
+-- Dungeon Entrance (North-Center)
+local stairsX, stairsY = 18, 4
+grid[stairsY][stairsX] = Data.TILE.STAIRS_DOWN
+
 -- Builds Village (Depth 0) with the game's shops
 function Dungeon.generateTown()
     local w, h = 36, 26
@@ -47,3 +61,60 @@ function Dungeon.generateTown()
     for x = 3, w -2 do grid[13][x] = Data.TILE.ROAD end
     for y = 4, h - 3 do grid[y][18] = Data.TILE.ROAD end
 
+    -- Town is fully explored and visible in daylight
+    for y = 1, h do
+        for x = 1, w do
+            explored[y][x] = true
+            visible[y][x] = true
+        end
+    end
+
+    return {
+        depth = 0,
+        name = "Village of Peasantbalill",
+        w = w,
+        h = h,
+        grid = grid,
+        explored = explored,
+        visible = visible,
+        monsters = {},
+        items = {},
+        startX = 18,
+        startY = 13,
+        stairsUp = nil,
+        stairsDown = { x = stairsX, y = stairsY }
+    }
+end
+
+-- Procedural Room-and-Corridor Dungeon Generator (Depth 1 .. MAX_DUNGEON_DEPTH)
+function Dungeon.generateFloor(depth)
+    local w, h = 48, 34
+    local grid, explored, visible = createEmptyGrid(w, h, Data.TILE.WALL)
+    local rooms = {}
+
+    local function rectsOverlap(a, b)
+        return a.x <= b.x + b.w + 1 and a.x + a.w + 1 >= b.x and a.y <= b.y + b.h + 1 and a.y + a.h + 1 >= b.y end
+
+    local function carveRoom(r)
+        for y = r.y, r.y + r.h - 1 do
+            for x = r.x, r.x + r.w - 1 do
+                grid[y][x] = Data.TILE.FLOOR
+            end
+        end
+    end
+
+    local function carveCorridor(x1, y1, x2, y2)
+        local x, y = x1, y1
+        while x ~= x2 do
+            if grid[y][x] == Data.TILE.WALL then
+                grid[y][x] = Data.TILE.FLOOR
+            end
+            x = x + (x2 > x and 1 or -1)
+        end
+        while y ~= y2 do
+            if grid[y][x] == Data.TILE.WALL then
+                grid[y][x] = Data.TILE.FLOOR
+            end
+            y = y + (y2 > y and 1 or -1)
+        end
+    end
