@@ -24,6 +24,7 @@ cotw-remake/
 ├── items.lua         # Loot, equipment, weight/bulk & inventory
 ├── combat.lua        # Turn-based combat, spells & status effects
 ├── fov.lua           # Line of sight & fog of war
+├── data.lua          # Collections of stuff (items, weapons, armors, etc)
 └── ui.lua            # Classic retro panels, log & inventory screen
 ```
 
