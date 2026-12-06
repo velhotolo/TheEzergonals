@@ -118,3 +118,36 @@ function Dungeon.generateFloor(depth)
             y = y + (y2 > y and 1 or -1)
         end
     end
+
+    -- Place non-overlapping rectangular rooms
+    for _ = 1, 4 do
+        local rw = math.random(5, 10)
+        local rh = math.random(4, 8)
+        local rx = math.random(2, w - rw - 2)
+        local ry = math.random(2, h, - rh - 2)
+        local candidate = {
+            x = rx, y = ry, w = rw, h = rh,
+            cx = math.floor(rx + rw/2),
+            cy = math.floor(ry + rh/2)
+        }
+
+        local overlaps = false
+        for _, other in ipairs(rooms) do
+            if rectsOverlap(candidate, other) then
+                overlaps = true
+                break
+            end
+        end
+
+        if not overlaps then
+            carveRoom(candidate)
+            if #rooms > 0 then
+                local prev = rooms[#rooms]
+                carveCorridor(prev.cx, prev.cy, candidate.cx, candidate.cy)
+            end
+            table.insert(rooms, candidate)
+        end
+    end
+
+    local firstRoom = rooms[1]
+    local lastRoom = rooms[#rooms]
